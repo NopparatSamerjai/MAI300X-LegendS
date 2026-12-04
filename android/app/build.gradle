@@ -51,8 +51,6 @@ android {
                 keyPassword keystoreProperties.getProperty('keyPassword')
                 storeFile file(keystoreProperties.getProperty('storeFile'))
                 storePassword keystoreProperties.getProperty('storePassword')
-            } else {
-                signingConfig signingConfigs.debug
             }
         }
     }
@@ -67,7 +65,7 @@ android {
 
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            signingConfig keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
