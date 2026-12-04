@@ -1,6 +1,8 @@
-name: Build APK
+name: Build APK and AAB
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -21,13 +23,61 @@ jobs:
           channel: 'stable'
           flutter-version: '3.27.4'
 
+      - name: Configure Release Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          ALIAS="${KEY_ALIAS:-upload}"
+          STORE_PASS="${KEYSTORE_PASSWORD:-Mai300xKeystore2026}"
+          KEY_PASS="${KEY_PASSWORD:-$STORE_PASS}"
+
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          else
+            keytool -genkeypair -v \
+              -keystore android/app/upload-keystore.jks \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias "$ALIAS" \
+              -storepass "$STORE_PASS" \
+              -keypass "$KEY_PASS" \
+              -dname "CN=Nopparat Samerjai, OU=MAI300X-LegendS, O=MAI300X, L=Phayao, ST=Phayao, C=TH"
+          fi
+
+          cat <<EOF > android/key.properties
+          storePassword=$STORE_PASS
+          keyPassword=$KEY_PASS
+          keyAlias=$ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
       - name: Get dependencies
         run: flutter pub get
 
       - name: Build release APK
         run: flutter build apk --release
 
-      - uses: actions/upload-artifact@v4
+      - name: Build release AAB
+        run: flutter build appbundle --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: MAI300X-LegendS-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload AAB for Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAI300X-LegendS-AAB
+          path: build/app/outputs/bundle/release/app-release.aab
+
+      - name: Upload Release Keystore Backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAI300X-Release-Keystore
+          path: android/app/upload-keystore.jks
