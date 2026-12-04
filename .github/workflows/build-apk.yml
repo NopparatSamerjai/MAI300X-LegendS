@@ -1,6 +1,8 @@
-name: Build APK
+name: Build APK and AAB
 
 on:
+  push:
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
@@ -27,7 +29,17 @@ jobs:
       - name: Build release APK
         run: flutter build apk --release
 
-      - uses: actions/upload-artifact@v4
+      - name: Build release AAB
+        run: flutter build appbundle --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: MAI300X-LegendS-APK
           path: build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload AAB for Google Play
+        uses: actions/upload-artifact@v4
+        with:
+          name: MAI300X-LegendS-AAB
+          path: build/app/outputs/bundle/release/app-release.aab
