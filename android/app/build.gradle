@@ -31,7 +31,7 @@ if (flutterVersionName == null) {
 }
 
 android {
-    namespace "com.nopparatsamerjai.mai300x_legends"
+    namespace "com.nopparatsamerjai.mai300x_legends_v2"
     compileSdkVersion flutter.compileSdkVersion
     ndkVersion flutter.ndkVersion
 
@@ -56,7 +56,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.nopparatsamerjai.mai300x_legends"
+        applicationId "com.nopparatsamerjai.mai300x_legends_v2"
         minSdkVersion 24
         targetSdkVersion flutter.targetSdkVersion
         versionCode flutterVersionCode.toInteger()
